@@ -89,7 +89,10 @@ export async function synth(options: SynthOptions = {}) {
   });
   console.log(`Changes found in ${dirs.length} APIs`);
   const runId = process.env.GITHUB_RUN_ID || String(Date.now());
-  const branch = `autodisco-${runId}`;
+  // GitHub keeps GITHUB_RUN_ID unchanged when a workflow run is re-run.
+  // Include the attempt number so every retry gets a fresh, non-conflicting branch.
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || '1';
+  const branch = `autodisco-${runId}-${runAttempt}`;
   const changelogs = new Array<string>();
   let totalSemverity = Semverity.PATCH;
   await execa('git', ['checkout', '-B', branch]);
