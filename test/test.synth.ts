@@ -29,6 +29,8 @@ describe(__filename, () => {
   const cacheGitHubToken = process.env.GITHUB_TOKEN;
   const cacheRepository = process.env.GITHUB_REPOSITORY;
   const cacheRepositoryOwner = process.env.GITHUB_REPOSITORY_OWNER;
+  const cacheRunId = process.env.GITHUB_RUN_ID;
+  const cacheRunAttempt = process.env.GITHUB_RUN_ATTEMPT;
   let changeSets: ChangeSet[] = [];
   let stdout = '';
 
@@ -53,6 +55,8 @@ describe(__filename, () => {
     process.env.GITHUB_TOKEN = cacheGitHubToken;
     process.env.GITHUB_REPOSITORY = cacheRepository;
     process.env.GITHUB_REPOSITORY_OWNER = cacheRepositoryOwner;
+    process.env.GITHUB_RUN_ID = cacheRunId;
+    process.env.GITHUB_RUN_ATTEMPT = cacheRunAttempt;
   });
 
   it('should run synth', async () => {
@@ -80,9 +84,11 @@ describe(__filename, () => {
     process.env.GITHUB_TOKEN = '12345';
     process.env.GITHUB_REPOSITORY = 'p5hzehxa/google-api-nodejs-client';
     process.env.GITHUB_REPOSITORY_OWNER = 'p5hzehxa';
+    process.env.GITHUB_RUN_ID = '12345';
+    process.env.GITHUB_RUN_ATTEMPT = '2';
     const scope = nock('https://api.github.com')
       .post('/repos/p5hzehxa/google-api-nodejs-client/pulls', body =>
-        body.head.startsWith('p5hzehxa:autodisco-'),
+        body.head === 'p5hzehxa:autodisco-12345-2',
       )
       .reply(200);
     await synth.synth();
