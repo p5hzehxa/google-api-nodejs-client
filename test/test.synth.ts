@@ -87,8 +87,9 @@ describe(__filename, () => {
     process.env.GITHUB_RUN_ID = '12345';
     process.env.GITHUB_RUN_ATTEMPT = '2';
     const scope = nock('https://api.github.com')
-      .post('/repos/p5hzehxa/google-api-nodejs-client/pulls', body =>
-        body.head === 'p5hzehxa:autodisco-12345-2',
+      .post(
+        '/repos/p5hzehxa/google-api-nodejs-client/pulls',
+        body => body.head === 'p5hzehxa:autodisco-12345-2',
       )
       .reply(200);
     await synth.synth();
