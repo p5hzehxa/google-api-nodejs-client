@@ -44,7 +44,7 @@ jobs:
           git remote add upstream https://github.com/googleapis/google-api-nodejs-client.git
           git fetch upstream main
           git checkout -B main origin/main
-          git merge --no-edit upstream/main || { git merge --abort || true; echo "Merge conflict detected with upstream/main; manual intervention required."; exit 1; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge --no-edit upstream/main || { git merge --abort || true; echo "Merge conflict detected with upstream/main; manual intervention required."; exit 1; }
 
       - name: Install dependencies
         working-directory: ./google-api-nodejs-client
