@@ -27,7 +27,10 @@ describe(__filename, () => {
     nock.disableNetConnect();
   });
   const cacheGitHubToken = process.env.GITHUB_TOKEN;
-  const cacheCodeBotToken = process.env.CODE_BOT_TOKEN;
+  const cacheRepository = process.env.GITHUB_REPOSITORY;
+  const cacheRepositoryOwner = process.env.GITHUB_REPOSITORY_OWNER;
+  const cacheRunId = process.env.GITHUB_RUN_ID;
+  const cacheRunAttempt = process.env.GITHUB_RUN_ATTEMPT;
   let changeSets: ChangeSet[] = [];
   let stdout = '';
 
@@ -50,7 +53,10 @@ describe(__filename, () => {
     nock.cleanAll();
     sandbox.restore();
     process.env.GITHUB_TOKEN = cacheGitHubToken;
-    process.env.CODE_BOT_TOKEN = cacheCodeBotToken;
+    process.env.GITHUB_REPOSITORY = cacheRepository;
+    process.env.GITHUB_REPOSITORY_OWNER = cacheRepositoryOwner;
+    process.env.GITHUB_RUN_ID = cacheRunId;
+    process.env.GITHUB_RUN_ATTEMPT = cacheRunAttempt;
   });
 
   it('should run synth', async () => {
@@ -76,9 +82,15 @@ describe(__filename, () => {
         modified:   src/apis/blogger/v1.ts
     `;
     process.env.GITHUB_TOKEN = '12345';
-    process.env.CODE_BOT_TOKEN = '12345';
+    process.env.GITHUB_REPOSITORY = 'p5hzehxa/google-api-nodejs-client';
+    process.env.GITHUB_REPOSITORY_OWNER = 'p5hzehxa';
+    process.env.GITHUB_RUN_ID = '12345';
+    process.env.GITHUB_RUN_ATTEMPT = '2';
     const scope = nock('https://api.github.com')
-      .post('/repos/googleapis/google-api-nodejs-client/pulls')
+      .post(
+        '/repos/p5hzehxa/google-api-nodejs-client/pulls',
+        body => body.head === 'p5hzehxa:autodisco-12345-2',
+      )
       .reply(200);
     await synth.synth();
     scope.done();
@@ -89,9 +101,13 @@ describe(__filename, () => {
     await assert.rejects(synth.synth, /please include a GITHUB_TOKEN/);
   });
 
-  it('should throw if no code bot token is provided', async () => {
-    process.env.CODE_BOT_TOKEN = '';
-    await assert.rejects(synth.synth, /please include a CODE_BOT_TOKEN/);
+  it('should throw if repository information is missing', async () => {
+    process.env.GITHUB_REPOSITORY = '';
+    process.env.GITHUB_REPOSITORY_OWNER = '';
+    await assert.rejects(
+      synth.synth,
+      /GITHUB_REPOSITORY and GITHUB_REPOSITORY_OWNER are required/,
+    );
   });
 
   it('should create a changelog', () => {
